@@ -87,4 +87,6 @@ public interface DeveloperRepository extends JpaRepository<Developer, Long> {
             "email = :email OR phone_number = :phoneNumber", nativeQuery = true)
     public boolean existsByEmailOrPhoneNumber(@Param("email") String email, @Param("phoneNumber") String phoneNumber);
 
+
+
 }

@@ -4,6 +4,7 @@ import com.devconnect.DevConnect.dto.developer.CreateDeveloperRequestDTO;
 import com.devconnect.DevConnect.dto.developer.DeveloperResponseDTO;
 import com.devconnect.DevConnect.model.Developer;
 import com.devconnect.DevConnect.service.DeveloperService;
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -38,14 +39,14 @@ public class DeveloperController {
 
     // Path Variable
     @GetMapping("/{id}")
-    public ResponseEntity<Developer> getDeveloperByID(@PathVariable Long id) {
-        Developer developer = developerService.getDeveloperByID(id);
+    public ResponseEntity<DeveloperResponseDTO> getDeveloperByID(@PathVariable Long id) {
+        DeveloperResponseDTO responseDTO = developerService.getDeveloperByID(id);
 
-        if(developer == null) {
+        if(responseDTO == null) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
         }
 
-        return ResponseEntity.ok(developer);
+        return ResponseEntity.ok(responseDTO);
 
     }
 
@@ -66,7 +67,7 @@ public class DeveloperController {
     }
 
     @PostMapping
-    public ResponseEntity<DeveloperResponseDTO> addDeveloper(@RequestBody CreateDeveloperRequestDTO request) {
+    public ResponseEntity<DeveloperResponseDTO> addDeveloper(@Valid @RequestBody CreateDeveloperRequestDTO request) {
 
         DeveloperResponseDTO responseDTO = developerService.addDeveloper(request);
 

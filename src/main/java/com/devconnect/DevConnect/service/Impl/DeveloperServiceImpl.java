@@ -41,13 +41,13 @@ public class DeveloperServiceImpl implements DeveloperService {
 
     @Override
     @Transactional
-    public Developer getDeveloperByID(Long developerId) {
+    public DeveloperResponseDTO getDeveloperByID(Long developerId) {
         try {
             Developer developer = developerRepository.getReferenceById(developerId);
 
             System.out.println(developer.getSkills().size());
 
-            return developer;
+            return DeveloperResponseDTO.from(developer);
         } catch (EntityNotFoundException e) {
             e.printStackTrace();
 
@@ -65,17 +65,23 @@ public class DeveloperServiceImpl implements DeveloperService {
     @Override
     public DeveloperResponseDTO addDeveloper(CreateDeveloperRequestDTO requestDTO) {
         //Duplicate Check
-        if(developerRepository.findByEmailOrPhoneNumber(newDeveloper.getEmail(),
-                newDeveloper.getPhoneNumber()).isPresent() ) {
+        if(developerRepository.findByEmailOrPhoneNumber(requestDTO.getEmail(),
+                requestDTO.getPhoneNumber()).isPresent() ) {
             return null;
         }
 
         Developer newDeveloper = new Developer();
         newDeveloper.setName(requestDTO.getName());
+        newDeveloper.setEmail(requestDTO.getEmail());
+        newDeveloper.setPhoneNumber(requestDTO.getPhoneNumber());
+        newDeveloper.setBio(requestDTO.getBio());
+        newDeveloper.setYearsOfExperience(requestDTO.getYearsOfExperience());
 
 
         Developer savedDeveloper = developerRepository.save(newDeveloper);
-        return savedDeveloper;
+
+        return DeveloperResponseDTO.from(savedDeveloper);
+
     }
 
     @Override

@@ -26,7 +26,7 @@ public class CreateDeveloperRequestDTO {
     @NotNull(message = "Years of experience is required")
     @Min(value = 0, message = "Years of experience cannot be negative")
     @Max(value = 60, message = "Years of experience cannot exceed 60")
-    private Integer yearsOfExperience;
+    private Double yearsOfExperience;
 
     /**
      * GitHub username must start with a letter or digit and may contain hyphens,
@@ -56,7 +56,7 @@ public class CreateDeveloperRequestDTO {
             String email,
             String phoneNumber,
             String bio,
-            Integer yearsOfExperience,
+            Double yearsOfExperience,
             String gitHubUrl,
             String linkedInUrl) {
         this.name = name;
@@ -101,11 +101,11 @@ public class CreateDeveloperRequestDTO {
         this.bio = bio;
     }
 
-    public Integer getYearsOfExperience() {
+    public Double getYearsOfExperience() {
         return yearsOfExperience;
     }
 
-    public void setYearsOfExperience(Integer yearsOfExperience) {
+    public void setYearsOfExperience(Double yearsOfExperience) {
         this.yearsOfExperience = yearsOfExperience;
     }
 

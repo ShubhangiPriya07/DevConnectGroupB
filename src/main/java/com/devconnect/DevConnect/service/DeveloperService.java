@@ -2,9 +2,9 @@ package com.devconnect.DevConnect.service;
 
 import com.devconnect.DevConnect.dto.developer.CreateDeveloperRequestDTO;
 import com.devconnect.DevConnect.dto.developer.DeveloperResponseDTO;
+import com.devconnect.DevConnect.dto.developer.PatchDeveloperRequestDTO;
 
 import java.util.List;
-import java.util.Map;
 
 public interface DeveloperService {
 
@@ -21,6 +21,6 @@ public interface DeveloperService {
 
     public DeveloperResponseDTO replaceDeveloper(Long developerId, CreateDeveloperRequestDTO requestDTO);
 
-    public DeveloperResponseDTO updateDeveloper(Long developerId, Map<String, Object> updatedValues);
+    public DeveloperResponseDTO updateDeveloper(Long developerId, PatchDeveloperRequestDTO requestDTO);
 
 }

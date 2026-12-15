@@ -1,6 +1,7 @@
 package com.devconnect.DevConnect.service.Impl;
 
 import com.devconnect.DevConnect.dto.project.CreateProjectRequestDTO;
+import com.devconnect.DevConnect.dto.project.PatchProjectRequestDTO;
 import com.devconnect.DevConnect.dto.project.ProjectResponseDTO;
 import com.devconnect.DevConnect.dto.project.UpdateProjectRequestDTO;
 import com.devconnect.DevConnect.exception.DeveloperNotFoundException;
@@ -86,14 +87,14 @@ public class ProjectServiceImpl implements ProjectService {
 
     @Override
     @Transactional
-    public ProjectResponseDTO updateProject(Long projectId, Map<String, Object> updatedValues) {
+    public ProjectResponseDTO updateProject(Long projectId, PatchProjectRequestDTO requestDTO) {
         Project project = findProject(projectId);
-        if (updatedValues == null) {
+        if (requestDTO == null) {
             return ProjectResponseDTO.from(project);
         }
 
-        if (updatedValues.containsKey("title") && updatedValues.get("title") != null) {
-            String title = requireString(updatedValues, "title");
+        if (requestDTO.getTitle() != null) {
+            String title = requestDTO.getTitle();
             if (title.isBlank()) {
                 throw new IllegalArgumentException("title must not be blank");
             }
@@ -103,8 +104,8 @@ public class ProjectServiceImpl implements ProjectService {
             project.setTitle(title.trim());
         }
 
-        if (updatedValues.containsKey("description") && updatedValues.get("description") != null) {
-            String description = requireString(updatedValues, "description");
+        if (requestDTO.getDescription() != null) {
+            String description = requestDTO.getDescription();
             if (description.isBlank()) {
                 throw new IllegalArgumentException("description must not be blank");
             }
@@ -114,40 +115,33 @@ public class ProjectServiceImpl implements ProjectService {
             project.setDescription(description.trim());
         }
 
-        if (updatedValues.containsKey("ownerId") && updatedValues.get("ownerId") != null) {
-            Long ownerId = requireLong(updatedValues, "ownerId");
+        if (requestDTO.getOwnerId() != null) {
+            long ownerId;
+            try {
+                ownerId = requestDTO.getOwnerId().longValueExact();
+            } catch (ArithmeticException exception) {
+                throw new IllegalArgumentException("ownerId must be a positive whole-number ID");
+            }
+            if (ownerId <= 0) {
+                throw new IllegalArgumentException("ownerId must be a positive whole-number ID");
+            }
             project.setOwner(findDeveloper(ownerId));
         }
 
-        if (updatedValues.containsKey("status") && updatedValues.get("status") != null) {
-            Object statusValue = updatedValues.get("status");
-            if (!(statusValue instanceof String statusName)) {
-                throw new IllegalArgumentException("status must be a string");
-            }
+        if (requestDTO.getStatus() != null) {
             try {
-                project.setStatus(ProjectStatus.valueOf(statusName.trim().toUpperCase()));
+                project.setStatus(ProjectStatus.valueOf(requestDTO.getStatus().trim().toUpperCase()));
             } catch (IllegalArgumentException exception) {
                 throw new IllegalArgumentException(
                         "status must be one of: OPEN, IN_PROGRESS, COMPLETED, CANCELLED");
             }
         }
 
-        if (updatedValues.containsKey("skills") && updatedValues.get("skills") != null) {
-            Object value = updatedValues.get("skills");
-            if (!(value instanceof List<?> skillValues)) {
-                throw new IllegalArgumentException("skills must be a list of strings");
-            }
+        if (requestDTO.getSkills() != null) {
             List<String> names = new ArrayList<>();
-            for (int index = 0; index < skillValues.size(); index++) {
-                Object skillValue = skillValues.get(index);
-                if (skillValue == null) {
-                    throw new IllegalArgumentException("skills[" + index + "] must not be null");
-                }
-                if (!(skillValue instanceof String skillName)) {
-                    throw new IllegalArgumentException("skills[" + index + "] must be a string");
-                }
-                if (skillName.isBlank()) {
-                    throw new IllegalArgumentException("skills[" + index + "] must not be blank");
+            for (String skillName : requestDTO.getSkills()) {
+                if (skillName == null || skillName.isBlank()) {
+                    throw new IllegalArgumentException("Skill names must not be blank");
                 }
                 names.add(skillName.trim());
             }
@@ -229,46 +223,4 @@ public class ProjectServiceImpl implements ProjectService {
         return resolved;
     }
 
-    private String requireString(Map<String, Object> values, String key) {
-        Object value = values.get(key);
-        if (!(value instanceof String stringValue)) {
-            throw new IllegalArgumentException(key + " must be a string");
-        }
-        return stringValue;
-    }
-
-    private Long requireLong(Map<String, Object> values, String key) {
-        Object value = values.get(key);
-        if (value instanceof Number number) {
-            try {
-                long id = new java.math.BigDecimal(number.toString()).longValueExact();
-                if (id <= 0) {
-                    throw new IllegalArgumentException(key + " must be a positive whole-number ID");
-                }
-                return id;
-            } catch (ArithmeticException | NumberFormatException exception) {
-                throw new IllegalArgumentException(
-                        key + " must be a positive whole-number ID");
-            }
-        }
-        if (value instanceof String stringValue) {
-            String trimmed = stringValue.trim();
-            if (!trimmed.matches("[0-9]+")) {
-                throw new IllegalArgumentException(
-                        key + " must be a positive whole-number ID");
-            }
-            try {
-                long id = Long.parseLong(trimmed);
-                if (id <= 0) {
-                    throw new IllegalArgumentException(
-                            key + " must be a positive whole-number ID");
-                }
-                return id;
-            } catch (NumberFormatException exception) {
-                throw new IllegalArgumentException(
-                        key + " must be a positive whole-number ID");
-            }
-        }
-        throw new IllegalArgumentException(key + " must be a positive whole-number ID");
-    }
 }

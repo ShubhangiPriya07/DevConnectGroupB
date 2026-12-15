@@ -153,9 +153,10 @@ public class Developer {
         if (this.skills == null) {
             this.skills = new ArrayList<>();
         }
-
-        this.skills.addAll(skills);
-
+        this.skills.clear();
+        if (skills != null) {
+            this.skills.addAll(skills);
+        }
     }
 
     public void addSkill(Skill skill) {
@@ -166,9 +167,10 @@ public class Developer {
     }
 
     public void addSkills(List<Skill> skills) {
-        if (skills == null) {
-            this.skills = skills;
-        } else {
+        if (skills != null) {
+            if (this.skills == null) {
+                this.skills = new ArrayList<>();
+            }
             this.skills.addAll(skills);
         }
     }

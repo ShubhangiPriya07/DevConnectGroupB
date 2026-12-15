@@ -31,3 +31,10 @@ build/
 
 ### VS Code ###
 .vscode/
+
+# Local environment and sensitive application configuration
+.env
+.env.*
+!.env.example
+application-local.properties
+application-secrets.properties

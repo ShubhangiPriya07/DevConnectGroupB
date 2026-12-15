@@ -2,6 +2,8 @@ package com.devconnect.DevConnect.dto.developer;
 
 import jakarta.validation.constraints.*;
 
+import java.util.List;
+
 public class CreateDeveloperRequestDTO {
 
     @NotBlank(message = "Name is required and must not be blank")
@@ -14,8 +16,8 @@ public class CreateDeveloperRequestDTO {
 
     @NotBlank(message = "Phone Number is required and must not be blank")
     @Pattern(
-            regexp = "",
-            message = ""
+            regexp = "^\\+?[0-9]{10,15}$",
+            message = "Phone number must contain 10 to 15 digits and may start with '+'"
     )
     private String phoneNumber;
 
@@ -23,25 +25,31 @@ public class CreateDeveloperRequestDTO {
     @NotBlank
     private String bio;
 
+    @Size(max = 100, message = "City must not exceed 100 characters")
+    private String city;
+
     @NotNull(message = "Years of experience is required")
     @Min(value = 0, message = "Years of experience cannot be negative")
     @Max(value = 60, message = "Years of experience cannot exceed 60")
     private Double yearsOfExperience;
 
     /**
-     * GitHub username must start with a letter or digit and may contain hyphens,
-     * but cannot start or end with a hyphen. Maximum 39 characters per GitHub rules.
-     * This field is optional.
+     * Optional GitHub profile URL.
      */
     @Pattern(
-            regexp = "^[a-zA-Z0-9]([a-zA-Z0-9-]{0,37}[a-zA-Z0-9])?$",
-            message = "GitHub username must be 1–39 characters and may only contain " +
-                    "alphanumeric characters or single hyphens, and cannot begin or end with a hyphen"
+            regexp = "^https?://(www\\.)?github\\.com/[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])/?$",
+            message = "GitHub URL must be a valid profile URL such as https://github.com/username"
     )
     private String gitHubUrl;
 
     @Size(max = 255, message = "LinkedIn URL must not exceed 255 characters")
+    @Pattern(
+            regexp = "^https?://(www\\.)?linkedin\\.com/in/[A-Za-z0-9_-]+/?(?:[?#].*)?$",
+            message = "LinkedIn URL must be a valid profile URL such as https://linkedin.com/in/username"
+    )
     private String linkedInUrl;
+
+    private List<String> skills;
 
     // -------------------------------------------------------------------------
     // Constructors
@@ -56,16 +64,20 @@ public class CreateDeveloperRequestDTO {
             String email,
             String phoneNumber,
             String bio,
+            String city,
             Double yearsOfExperience,
             String gitHubUrl,
-            String linkedInUrl) {
+            String linkedInUrl,
+            List<String> skills) {
         this.name = name;
         this.email = email;
         this.bio = bio;
+        this.city = city;
         this.yearsOfExperience = yearsOfExperience;
         this.phoneNumber = phoneNumber;
         this.gitHubUrl = gitHubUrl;
         this.linkedInUrl = linkedInUrl;
+        this.skills = skills;
     }
 
 
@@ -101,6 +113,14 @@ public class CreateDeveloperRequestDTO {
         this.bio = bio;
     }
 
+    public String getCity() {
+        return city;
+    }
+
+    public void setCity(String city) {
+        this.city = city;
+    }
+
     public Double getYearsOfExperience() {
         return yearsOfExperience;
     }
@@ -123,5 +143,13 @@ public class CreateDeveloperRequestDTO {
 
     public void setLinkedInUrl(String linkedInUrl) {
         this.linkedInUrl = linkedInUrl;
+    }
+
+    public List<String> getSkills() {
+        return skills;
+    }
+
+    public void setSkills(List<String> skills) {
+        this.skills = skills;
     }
 }
